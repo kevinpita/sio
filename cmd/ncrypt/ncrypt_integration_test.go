@@ -165,7 +165,7 @@ func TestNcrypt_Help(t *testing.T) {
 	assert.NoError(t, err)
 }
 
-// outcome junta valor y error para comprobarlos con una sola aserción.
+// outcome junta valor y error para comprobarlos con un solo assert.
 type outcome[T any] struct {
 	Value T
 	Err   error

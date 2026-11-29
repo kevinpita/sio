@@ -1,4 +1,4 @@
-# Subtests que fallan por bugs abiertos. reports/mutation.sh los salta.
+# Subtests que fallan por issues abiertas. reports/mutation.sh los salta.
 # Cada grupo empieza con su issue. Si se arregla un bug, hay que borrar su grupo.
 
 # #1 Todas las funciones que reciben una Config aceptan PayloadSize negativo

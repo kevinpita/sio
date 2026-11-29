@@ -1,6 +1,6 @@
 package sio_test
 
-// Datos de prueba compartidos por todos los archivos de pruebas: particiones,
+// Datos de prueba compartidos por todos los ficheros de pruebas: particiones,
 // valores frontera, configuraciones y salidas cifradas de referencia.
 
 import (
@@ -170,8 +170,8 @@ var tamperings = []struct {
 	{"second header byte 8 changed", func(s []byte) []byte { s[maxPackageSize+8] ^= 1; return s }},
 }
 
-// Formas de escribir un flujo en un writer: todo en un Write, o en Writes de
-// 1000 bytes, que no coinciden con el tamaño de un paquete y obligan al writer
+// Formas de escribir un flujo en un escritor: todo en un Write, o en Writes de
+// 1000 bytes, que no coinciden con el tamaño de un paquete y obligan al escritor
 // a guardar trozos en su buffer.
 var writeChunks = []struct {
 	name  string

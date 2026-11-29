@@ -9,7 +9,7 @@ Este informe es el último paso del ciclo de pruebas: resume qué se probó, con
 | | |
 |---|---|
 | Casos de prueba | 1314 (subtests), en 14 ficheros |
-| Casos que fallan a propósito | 78, todos por bugs con issue ([`known-failures.txt`](known-failures.txt)) |
+| Casos que fallan a propósito | 78, todos con issue: 75 por bugs y 3 por la mejora #13 ([`known-failures.txt`](known-failures.txt)) |
 | Cobertura de sentencias | 93,6 % de la biblioteca, 77,5 % de `ncrypt` |
 | Cobertura de condiciones | 510 de 570 (89 %) |
 | Cobertura de ramas | 446 de 494 (90 %) |
@@ -49,14 +49,14 @@ El entorno está en [`devenv.nix`](../devenv.nix): `devenv shell` instala todas 
 
 Datos compartidos: [`fixtures_test.go`](../fixtures_test.go) (particiones y valores frontera), [`spec_test.go`](../spec_test.go) (constantes de `DARE.md`) y [`helpers_test.go`](../helpers_test.go) (mocks).
 
-**`ncrypt`:** es el paquete `main`, sin API pública. Sus funciones leen los flags, `os.Args` y ficheros reales, y en los errores terminan con `os.Exit`, que pararía el proceso de la prueba. Por eso se prueban ejecutando el binario ([`ncrypt_integration_test.go`](../cmd/ncrypt/ncrypt_integration_test.go), sección 4). La excepción es `cipherSuites`, que con un nombre válido devuelve el cifrado sin terminar: `main_test.go` (paquete `main`) comprueba cada nombre con el cifrado que dicen `-cipher` y `-list`. La prueba con el binario no lo ve, porque al descifrar `sio` lee el cifrado de la cabecera.
+**`ncrypt`:** es el paquete `main` y no tiene API pública. Sus funciones leen flags y ficheros, y en los errores terminan con `os.Exit`, que pararía la prueba. Por eso se prueba con el binario ([`ncrypt_integration_test.go`](../cmd/ncrypt/ncrypt_integration_test.go), sección 4). La excepción es `cipherSuites`: `main_test.go` comprueba que cada nombre de `-cipher` da el cifrado que dice `-list`. La prueba con el binario no lo ve, porque `sio` lee el cifrado de la cabecera al descifrar.
 
-- **Por qué un fichero por familia y no por función:** las diapositivas definen la unidad como un conjunto de operaciones públicas y como una unidad con estado. Un `io.Reader` es una unidad con estado (cada `Read` depende de los anteriores), y los tres lectores comparten particiones, golden files y mocks.
+- **Por qué un fichero por familia y no por función:** las diapositivas definen la unidad como un conjunto de operaciones públicas y como una unidad con estado. Un `io.Reader` es una unidad con estado (cada `Read` depende de los anteriores), y los tres lectores comparten particiones, salidas de referencia y mocks.
 - **Caja negra:** las pruebas de la biblioteca están en el paquete `sio_test` y solo usan la API pública.
-- **Valor esperado independiente:** sale de `DARE.md`, de los comentarios de la API, de la documentación de `io` o de golden files. Los golden files ([`testdata/`](../testdata)) los genera [`testdata/gen.py`](../testdata/gen.py) en Python a partir de la especificación, sin usar `sio`. `DARE.md` solo describe la versión 1.0, así que la 2.0 se describe en [`testdata/V2.md`](../testdata/V2.md), reconstruida a partir de los comentarios del código.
+- **Valor esperado independiente:** sale de `DARE.md`, de los comentarios de la API, de la documentación de `io` o de salidas de referencia. Las salidas de referencia ([`testdata/`](../testdata)) las genera [`testdata/gen.py`](../testdata/gen.py) en Python a partir de la especificación, sin usar `sio`. `DARE.md` solo describe la versión 1.0, así que la 2.0 se describe en [`testdata/V2.md`](../testdata/V2.md), reconstruida a partir de los comentarios del código.
 - **Selección de datos:** particiones de equivalencia (configuraciones válidas y no válidas, tamaños), valores frontera (0 bytes, 1 byte, un paquete de 64 KiB y ±1, 2^32 paquetes) y datos aleatorios con `rapid`.
 - **Mocks:** lectores y escritores que fallan en un byte dado (`failingReaderAt`, `failingWriter`), lectores de `testing/iotest` y un `io.ReaderAt` para flujos de 256 TiB que no caben en memoria (`sparseReaderAt`).
-- **Un assert por prueba:** cada `t.Run` tiene un solo `assert`. Cuando una función devuelve un valor y un error, los dos se comparan juntos con `outcome[T]{valor, error}`. `t.Fatal` solo se usa en la preparación: para crear los datos y, en las pruebas de estado `*_WriteAfterError` y `*_CloseAfterError`, para confirmar que la unidad llegó al estado que se prueba (el primer `Write` falló). Ese primer fallo tiene su propio assert en `TestEncryptWriter_DestinationError` y `TestDecryptWriter_DestinationError`.
+- **Un assert por prueba:** cada `t.Run` tiene un solo `assert`. Cuando una función devuelve un valor y un error, los dos se comparan juntos con `outcome[T]{valor, error}`. `t.Fatal` solo se usa en la preparación. En las pruebas `*_WriteAfterError` y `*_CloseAfterError`, la preparación incluye comprobar que el primer `Write` falló. Ese fallo tiene su assert en las pruebas `*_DestinationError`.
 
 ### 2. Análisis estático funcional
 
@@ -125,7 +125,7 @@ Cada issue tiene un solo objetivo y enlaza el commit de la prueba, la prueba y l
 
 ## Pruebas que fallan
 
-Las pruebas de los bugs **fallan a propósito**: no se saltan con `t.Skip`, para que el fallo se vea. Hoy fallan 78 casos. [`known-failures.txt`](known-failures.txt) los lista agrupados por issue. Cuando se arregle un bug, hay que borrar su grupo de la lista.
+Las pruebas de los bugs y de la mejora #13 **fallan a propósito**: no se saltan con `t.Skip`, para que el fallo se vea. Hoy fallan 78 casos. [`known-failures.txt`](known-failures.txt) los lista agrupados por issue. Cuando se arregle un bug, hay que borrar su grupo de la lista.
 
 La lista la usa la mutación ([`mutation.sh`](mutation.sh)), que necesita que todo lo demás pase. Para ejecutar solo lo que debe pasar:
 
@@ -145,7 +145,7 @@ devenv shell                       # instala Go y las herramientas
 go test ./...                      # todas las pruebas (78 casos fallan a propósito)
 go test -race ./...                # lo mismo con el detector de carreras (sin las pruebas de rendimiento)
 golangci-lint run ./...            # análisis estático con la configuración del repositorio
-python3 testdata/gen.py            # vuelve a generar los golden files
+python3 testdata/gen.py            # vuelve a generar las salidas de referencia
 vvs-bench                          # benchmarks (reports/bench.txt)
 vvs-mutate                         # mutación (reports/mutation.txt)
 ```
@@ -155,6 +155,6 @@ Los comandos de cada análisis están en su informe.
 ## Limitaciones
 
 - **No probado:** `Close` dos veces (la doc de `io.Closer` dice que el resultado no está definido), leer después de un error y la contraseña interactiva de `ncrypt`.
-- **DARE 2.0 no tiene especificación.** Los golden files de 2.0 siguen [`testdata/V2.md`](../testdata/V2.md), que se escribió a partir del código. Si el código tiene un error que también está en esa nota, las pruebas no lo ven.
+- **DARE 2.0 no tiene especificación.** Las salidas de referencia de 2.0 siguen [`testdata/V2.md`](../testdata/V2.md), que se escribió a partir del código. Si el código tiene un error que también está en esa nota, las pruebas no lo ven.
 - **Rendimiento:** la velocidad depende de la máquina, así que no tiene assert. La comparación con el README es aproximada (otra máquina y otra versión de Go).
 - **Pruebas estructurales:** dependen de nombres internos de tipos y campos.

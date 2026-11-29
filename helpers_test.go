@@ -9,7 +9,7 @@ import (
 	"github.com/minio/sio"
 )
 
-// outcome junta valor y error para comprobarlos con una sola aserción compuesta.
+// outcome junta valor y error para comprobarlos con un solo assert compuesto.
 type outcome[T any] struct {
 	Value T
 	Err   error
@@ -111,7 +111,7 @@ func (c *countingReaderAt) ReadAt(p []byte, off int64) (int, error) {
 }
 
 // encryptW cifra src con EncryptWriter, escribiéndolo en trozos de chunk bytes
-// (0: todo de una vez), y cierra el writer.
+// (0: todo de una vez), y cierra el escritor.
 func encryptW(src []byte, config sio.Config, chunk int) ([]byte, error) {
 	out := bytes.NewBuffer([]byte{}) // igual que io.ReadAll: vacío, no nil
 	w, err := sio.EncryptWriter(out, config)
@@ -123,7 +123,7 @@ func encryptW(src []byte, config sio.Config, chunk int) ([]byte, error) {
 }
 
 // decryptW descifra src con DecryptWriter, escribiéndolo en trozos de chunk
-// bytes (0: todo de una vez), y cierra el writer.
+// bytes (0: todo de una vez), y cierra el escritor.
 func decryptW(src []byte, config sio.Config, chunk int) ([]byte, error) {
 	out := bytes.NewBuffer([]byte{}) // igual que io.ReadAll: vacío, no nil
 	w, err := sio.DecryptWriter(out, config)

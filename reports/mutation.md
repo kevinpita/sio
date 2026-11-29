@@ -10,7 +10,7 @@ vvs-mutate   # ejecuta reports/mutation.sh y guarda la salida en reports/mutatio
 
 `reports/mutation.sh` hace 3 cosas antes de llamar a `gremlins`:
 
-1. **Salta los subtests que fallan por bugs abiertos** con `go test -skip`. Si no, `gremlins` vería un fallo con cualquier mutante y lo daría por muerto. La lista está en [`known-failures.txt`](known-failures.txt), agrupada por issue (#1 a #9 y #12). Solo salta esos subtests, no la prueba entera. Antes de empezar, el script comprueba que todas las demás pruebas pasan: si hay un fallo que no está en la lista, para.
+1. **Salta los subtests que fallan por issues abiertas** con `go test -skip`. Si no, `gremlins` vería un fallo con cualquier mutante y lo daría por muerto. La lista está en [`known-failures.txt`](known-failures.txt), agrupada por issue (#1 a #9, #12 y #13). Solo salta esos subtests, no la prueba entera. Antes de empezar, el script comprueba que todas las demás pruebas pasan: si hay un fallo que no está en la lista, para.
 2. **Copia los ficheros del repositorio a un directorio temporal.** `gremlins` no puede copiar el directorio `.devenv` y se para con `panic: error, this is temporary`.
 3. **Usa `-count=1`.** `gremlins` calcula el tiempo límite de cada mutante con el tiempo de las pruebas. Con la caché de `go test`, ese tiempo es casi 0 y todos los mutantes acaban en "timed out".
 

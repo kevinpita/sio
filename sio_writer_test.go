@@ -226,9 +226,7 @@ func TestEncryptWriter_EmptyWrite(t *testing.T) {
 func TestEncryptWriter_WriteAfterClose(t *testing.T) {
 	// Unidad con estado. Doc de EncryptWriter: Close termina el proceso, así que
 	// después ya no se puede escribir en el flujo. Se espera que Close vaya
-	// bien (error nil) y que el Write posterior falle (true). Close dos veces
-	// no se prueba: doc de io.Closer, "the behavior of Close after the first
-	// call is undefined".
+	// bien (error nil) y que el Write posterior falle (true).
 	for _, v := range versions {
 		t.Run(v.name, func(t *testing.T) {
 			w, err := sio.EncryptWriter(&bytes.Buffer{}, v.config)
@@ -503,9 +501,7 @@ func TestDecryptWriter_CloseAfterError(t *testing.T) {
 func TestDecryptWriter_WriteAfterClose(t *testing.T) {
 	// Unidad con estado. Doc de DecryptWriter: Close termina el proceso, así que
 	// después ya no se puede escribir en el flujo. Se espera que Close vaya
-	// bien (error nil) y que el Write posterior falle (true). Close dos veces
-	// no se prueba: doc de io.Closer, "the behavior of Close after the first
-	// call is undefined".
+	// bien (error nil) y que el Write posterior falle (true).
 	for _, v := range versions {
 		t.Run(v.name, func(t *testing.T) {
 			w, err := sio.DecryptWriter(&bytes.Buffer{}, v.config)

@@ -8,7 +8,8 @@ import (
 )
 
 func TestCipherSuites(t *testing.T) {
-	// Valor esperado: la salida de -list (AES256 = AES-256 GCM, C20P1305 = ChaCha20 Poly1305); sin -cipher, sio elige.
+	// Valor esperado: la salida de -list. AES256 es AES-256 GCM y C20P1305 es
+	// ChaCha20 Poly1305. Sin -cipher, sio elige el cifrado.
 	tests := []struct {
 		name string
 		flag string

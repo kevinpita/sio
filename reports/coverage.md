@@ -21,7 +21,7 @@ GOCOVERDIR=/tmp/nc go test ./cmd/ncrypt
 go tool covdata percent -i /tmp/nc
 ```
 
-Hay pruebas que fallan a propósito (issues #1 a #9 y #12). Go guarda la cobertura aunque una prueba falle.
+Hay pruebas que fallan a propósito (issues #1 a #9, #12 y #13). Go guarda la cobertura aunque una prueba falle.
 
 ## Resultado
 

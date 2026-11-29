@@ -12,6 +12,9 @@ go tool cover -func=reports/cover.out
 # Biblioteca: cobertura de condiciones (cada parte de un && o || en verdadero y en falso)
 gobco .
 
+# Biblioteca: cobertura de ramas (cada decisión en verdadero y en falso)
+gobco -branch .
+
 # ncrypt: el programa se prueba como binario. Con GOCOVERDIR, TestMain lo compila con -cover
 mkdir /tmp/nc
 GOCOVERDIR=/tmp/nc go test ./cmd/ncrypt
@@ -26,9 +29,12 @@ Hay pruebas que fallan a propósito (issues #1 a #9 y #12). Go guarda la cobertu
 |---|---|---|---|
 | Biblioteca (`sio`) | sentencias | 87,5 % | 93,6 % |
 | Biblioteca (`sio`) | condiciones (`gobco`) | 502/570 | 510/570 (89 %) |
+| Biblioteca (`sio`) | ramas (`gobco -branch`) | sin medir | 446/494 (90 %) |
 | `cmd/ncrypt` | sentencias | sin medir | 77,5 % |
 
 Los números de "Después" incluyen las pruebas añadidas en la fila 8 (mutación) y en su revisión. El número de condiciones puede cambiar un poco entre ejecuciones porque las pruebas con datos aleatorios (`rapid`) no siempre pasan por los mismos caminos.
+
+Las 48 ramas sin cubrir están en las líneas de la tabla "Líneas sin cubrir y justificación", así que tienen el mismo motivo.
 
 ## Pruebas añadidas a partir de la cobertura
 

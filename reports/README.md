@@ -8,10 +8,11 @@ Este informe es el último paso del ciclo de pruebas: resume qué se probó, con
 
 | | |
 |---|---|
-| Casos de prueba | 1311 (subtests), en 13 ficheros |
+| Casos de prueba | 1314 (subtests), en 14 ficheros |
 | Casos que fallan a propósito | 78, todos por bugs con issue ([`known-failures.txt`](known-failures.txt)) |
 | Cobertura de sentencias | 93,6 % de la biblioteca, 77,5 % de `ncrypt` |
 | Cobertura de condiciones | 510 de 570 (89 %) |
+| Cobertura de ramas | 446 de 494 (90 %) |
 | Mutantes muertos | 396 de 446 (88,8 %) |
 | Issues | 13: 10 bugs, 2 mejoras y 1 error de documentación |
 
@@ -44,15 +45,18 @@ El entorno está en [`devenv.nix`](../devenv.nix): `devenv shell` instala todas 
 | [`sio_writer_test.go`](../sio_writer_test.go) | `EncryptWriter`, `DecryptWriter` |
 | [`sio_encrypt_test.go`](../sio_encrypt_test.go) | `Encrypt`, `Decrypt`, `DecryptBuffer` |
 | [`sio_error_test.go`](../sio_error_test.go) | el tipo `Error` |
+| [`cmd/ncrypt/main_test.go`](../cmd/ncrypt/main_test.go) | `cipherSuites` de `ncrypt` |
 
 Datos compartidos: [`fixtures_test.go`](../fixtures_test.go) (particiones y valores frontera), [`spec_test.go`](../spec_test.go) (constantes de `DARE.md`) y [`helpers_test.go`](../helpers_test.go) (mocks).
 
+**`ncrypt`:** es el paquete `main`, sin API pública. Sus funciones leen los flags, `os.Args` y ficheros reales, y en los errores terminan con `os.Exit`, que pararía el proceso de la prueba. Por eso se prueban ejecutando el binario ([`ncrypt_integration_test.go`](../cmd/ncrypt/ncrypt_integration_test.go), sección 4). La excepción es `cipherSuites`, que con un nombre válido devuelve el cifrado sin terminar: `main_test.go` (paquete `main`) comprueba cada nombre con el cifrado que dicen `-cipher` y `-list`. La prueba con el binario no lo ve, porque al descifrar `sio` lee el cifrado de la cabecera.
+
 - **Por qué un fichero por familia y no por función:** las diapositivas definen la unidad como un conjunto de operaciones públicas y como una unidad con estado. Un `io.Reader` es una unidad con estado (cada `Read` depende de los anteriores), y los tres lectores comparten particiones, golden files y mocks.
-- **Caja negra:** las pruebas están en el paquete `sio_test` y solo usan la API pública.
+- **Caja negra:** las pruebas de la biblioteca están en el paquete `sio_test` y solo usan la API pública.
 - **Valor esperado independiente:** sale de `DARE.md`, de los comentarios de la API, de la documentación de `io` o de golden files. Los golden files ([`testdata/`](../testdata)) los genera [`testdata/gen.py`](../testdata/gen.py) en Python a partir de la especificación, sin usar `sio`. `DARE.md` solo describe la versión 1.0, así que la 2.0 se describe en [`testdata/V2.md`](../testdata/V2.md), reconstruida a partir de los comentarios del código.
 - **Selección de datos:** particiones de equivalencia (configuraciones válidas y no válidas, tamaños), valores frontera (0 bytes, 1 byte, un paquete de 64 KiB y ±1, 2^32 paquetes) y datos aleatorios con `rapid`.
 - **Mocks:** lectores y escritores que fallan en un byte dado (`failingReaderAt`, `failingWriter`), lectores de `testing/iotest` y un `io.ReaderAt` para flujos de 256 TiB que no caben en memoria (`sparseReaderAt`).
-- **Un assert por prueba:** cada `t.Run` tiene un solo `assert`. Cuando una función devuelve un valor y un error, los dos se comparan juntos con `outcome[T]{valor, error}`. `t.Fatal` solo se usa en la preparación.
+- **Un assert por prueba:** cada `t.Run` tiene un solo `assert`. Cuando una función devuelve un valor y un error, los dos se comparan juntos con `outcome[T]{valor, error}`. `t.Fatal` solo se usa en la preparación: para crear los datos y, en las pruebas de estado `*_WriteAfterError` y `*_CloseAfterError`, para confirmar que la unidad llegó al estado que se prueba (el primer `Write` falló). Ese primer fallo tiene su propio assert en `TestEncryptWriter_DestinationError` y `TestDecryptWriter_DestinationError`.
 
 ### 2. Análisis estático funcional
 
